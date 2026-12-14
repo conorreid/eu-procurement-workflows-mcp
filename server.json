@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.conorreid/eu-procurement-workflows-mcp",
+  "title": "Regesto EU Procurement & Court Appraisals (via Apify MCP)",
+  "description": "Search EU/EEA/CH public tenders (TED Europa v3) and extract 24 quote-verified, page-cited fields from tender dossiers and Italian court perizie CTU.",
+  "version": "0.2.7",
+  "websiteUrl": "https://apify.com/conorreid/eu-document-extractor",
+  "repository": {
+    "url": "https://github.com/conorreid/eu-procurement-workflows-mcp",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.apify.com/?actors=conorreid/eu-document-extractor,conorreid/eu-public-tenders-ted-scraper,conorreid/italian-bankruptcy-auctions-scraper"
+    }
+  ]
+}
