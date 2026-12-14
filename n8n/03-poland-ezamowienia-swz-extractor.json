@@ -1,0 +1,93 @@
+{
+  "name": "Poland e-Zamowienia SWZ Dossiers -> Structured Bid Sheet (Regesto + Apify)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            { "field": "cronExpression", "expression": "0 8 * * 1-5" }
+          ]
+        }
+      },
+      "id": "pl301-cron",
+      "name": "Weekday 08:00 Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://ezamowienia.gov.pl/mo-board/api/v1/notice",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "NoticeType", "value": "ContractNotice" },
+            { "name": "PublicationDateFrom", "value": "={{ $now.minus({ days: 2 }).toFormat(\"yyyy-MM-dd'T'00:00:00\") }}" },
+            { "name": "PublicationDateTo", "value": "={{ $now.toFormat(\"yyyy-MM-dd'T'23:59:59\") }}" },
+            { "name": "PageSize", "value": "10" }
+          ]
+        }
+      },
+      "id": "pl302-list",
+      "name": "e-Zamowienia: Fetch Recent Contract Notices",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://ezamowienia.gov.pl/mp-readmodels/api/Search/GetTenderDocuments",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "tenderId", "value": "={{ $json.tenderId }}" }
+          ]
+        }
+      },
+      "id": "pl303-docs",
+      "name": "e-Zamowienia: List Tender Documents",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const out = [];\nfor (const item of $input.all()) {\n  const docs = Array.isArray(item.json) ? item.json : [item.json];\n  const swz = docs.find(d =>\n    String(d.fileName || '').toLowerCase().endsWith('.pdf') &&\n    /swz|specyfik/i.test(`${d.name || ''} ${d.fileName || ''}`) &&\n    !/odpowied|wyja[śs]nien|zmian|pytan/i.test(String(d.fileName || ''))\n  );\n  if (!swz || !swz.objectId) continue;\n  const tid = swz.objectId.split('_')[0];\n  out.push({\n    json: {\n      tenderId: tid,\n      fileName: swz.fileName,\n      pdfUrl: `https://ezamowienia.gov.pl/mp-readmodels/api/Tender/DownloadDocument/${tid}/${swz.objectId}`\n    }\n  });\n}\nreturn out.slice(0, 5);"
+      },
+      "id": "pl304-pick",
+      "name": "Pick Primary SWZ Specification PDF",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [940, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/conorreid~eu-document-extractor/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "token", "value": "={{ $env.APIFY_TOKEN }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ pdfUrls: [$json.pdfUrl], arena: 'tender', locale: 'pl' }) }}",
+        "options": { "timeout": 240000 }
+      },
+      "id": "pl305-extract",
+      "name": "Apify: Extract Polish SWZ Requirements",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1180, 300]
+    }
+  ],
+  "connections": {
+    "Weekday 08:00 Trigger": { "main": [[{ "node": "e-Zamowienia: Fetch Recent Contract Notices", "type": "main", "index": 0 }]] },
+    "e-Zamowienia: Fetch Recent Contract Notices": { "main": [[{ "node": "e-Zamowienia: List Tender Documents", "type": "main", "index": 0 }]] },
+    "e-Zamowienia: List Tender Documents": { "main": [[{ "node": "Pick Primary SWZ Specification PDF", "type": "main", "index": 0 }]] },
+    "Pick Primary SWZ Specification PDF": { "main": [[{ "node": "Apify: Extract Polish SWZ Requirements", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": { "templateCredsSetupCompleted": false }
+}

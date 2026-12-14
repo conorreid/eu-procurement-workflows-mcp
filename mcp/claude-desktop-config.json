@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "regesto-eu-procurement": {
+      "url": "https://mcp.apify.com/?actors=conorreid/eu-document-extractor,conorreid/eu-public-tenders-ted-scraper,conorreid/italian-bankruptcy-auctions-scraper",
+      "headers": {
+        "Authorization": "Bearer YOUR_APIFY_TOKEN"
+      }
+    }
+  }
+}

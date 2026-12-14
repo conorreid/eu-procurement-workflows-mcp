@@ -1,0 +1,31 @@
+{
+  "name": "regesto-eu-document-extractor",
+  "title": "Regesto EU Procurement & Judicial Auction MCP",
+  "description": "Quote-verified structured extraction from EU/EEA public tender dossiers (32 jurisdictions via TED + national SWZ/disciplinari PDFs) and Italian judicial auction court appraisals (perizie CTU), hosted on Apify MCP.",
+  "transport": "streamable-http",
+  "endpoint": "https://mcp.apify.com/?actors=conorreid/eu-document-extractor,conorreid/eu-public-tenders-ted-scraper,conorreid/italian-bankruptcy-auctions-scraper",
+  "authentication": {
+    "type": "bearer",
+    "header": "Authorization",
+    "env": "APIFY_TOKEN",
+    "signupUrl": "https://console.apify.com/account/integrations"
+  },
+  "tools": [
+    {
+      "name": "conorreid--eu-document-extractor",
+      "description": "Extract 24 quote-verified, page-cited fields from EU/EEA tender PDFs (disciplinari, SWZ, pliegos, cahiers des charges, TED notices) or Italian court appraisals (perizie CTU) with multilingual OCR and closed-set SOA/CPV checks."
+    },
+    {
+      "name": "conorreid--eu-public-tenders-ted-scraper",
+      "description": "Search live EU/EEA + Switzerland public procurement notices and awards via TED Europa v3 API across 32 jurisdictions."
+    },
+    {
+      "name": "conorreid--italian-bankruptcy-auctions-scraper",
+      "description": "Discover Italian judicial & bankruptcy auction lots with exact all-in landed cost (IVA, buyer's premium, fees)."
+    }
+  ],
+  "homepage": "https://apify.com/conorreid/eu-document-extractor",
+  "repository": "https://github.com/conorreid/eu-procurement-workflows-mcp",
+  "categories": ["legal", "government", "document-processing", "real-estate", "europe"],
+  "pricing": "Pay-Per-Event via Apify ($0.15/document extracted, $0.003/TED notice)"
+}
