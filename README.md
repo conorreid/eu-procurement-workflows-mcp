@@ -1,5 +1,7 @@
 # EU Procurement & Court Appraisal Workflows + MCP Server
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/conorreid-eu-procurement-workflows-mcp-qa7ns2?v=c7f9e4d589b508b7b0b29750b102d96d)](https://m8ven.ai/mcp/conorreid-eu-procurement-workflows-mcp-qa7ns2?s=readme)
+
 Ready-to-import **n8n workflows**, **Make.com blueprints**, and **Model Context Protocol (MCP)** configs for turning European Union / EEA / Switzerland public tender dossiers and Italian judicial auction court appraisals (*perizie CTU*) into **quote-verified, page-cited structured JSON**.
 
 Powered by the live Apify Actors:
